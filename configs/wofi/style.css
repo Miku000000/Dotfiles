@@ -1,0 +1,63 @@
+/* hypr-anime · wofi */
+/* Los colores salen del fondo actual; se regeneran con hypr-anime-wallpaper. */
+
+/* Ruta absoluta: wofi resuelve los @import desde el directorio actual. */
+@import url("__HOME__/.config/wofi/colors.css");
+
+window {
+    background-color: @bg;
+    border: 1px solid @accent_border;
+    border-radius: 16px;
+    font-family: "MesloLGS Nerd Font", "Noto Sans CJK JP", sans-serif;
+    font-size: 13px;
+    padding: 10px;
+}
+
+#outer-box {
+    background: transparent;
+    margin: 0;
+}
+
+#inner-box {
+    background: transparent;
+    margin: 2px;
+}
+
+#input {
+    background-color: @surface;
+    color: @fg;
+    border: 1px solid @accent2_border;
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin: 4px 4px 10px 4px;
+}
+
+#input:focus {
+    border-color: @accent;
+}
+
+#scroll {
+    background: transparent;
+    margin: 0;
+}
+
+#entry {
+    background: transparent;
+    color: @fg;
+    padding: 8px 10px;
+    border-radius: 10px;
+}
+
+#entry:selected {
+    background-color: @accent_soft;
+    color: @accent;
+}
+
+#text {
+    color: inherit;
+    margin: 0 6px;
+}
+
+#img {
+    margin-right: 8px;
+}

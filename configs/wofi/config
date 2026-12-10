@@ -1,0 +1,13 @@
+show=drun
+prompt=Buscar
+width=520
+height=360
+location=center
+orientation=vertical
+halign=fill
+line_wrap=word
+allow_images=true
+image_size=26
+term=kitty
+cache_file=/dev/null
+insensitive=true

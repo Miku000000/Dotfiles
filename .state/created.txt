@@ -1,0 +1,7 @@
+/home/edgardo/.config/kitty
+/home/edgardo/.config/mako
+/home/edgardo/.config/waybar
+/home/edgardo/.config/wofi
+/home/edgardo/.local/bin/hypr-anime-menu
+/home/edgardo/.local/bin/hypr-anime-wallpaper
+/home/edgardo/.local/share/dbus-1/services/org.freedesktop.secrets.service

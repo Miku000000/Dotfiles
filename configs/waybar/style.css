@@ -1,0 +1,138 @@
+/* hypr-anime · waybar */
+/* Los colores salen del fondo actual; se regeneran con hypr-anime-wallpaper. */
+
+@import url("colors.css");
+
+* {
+    font-family: "MesloLGS Nerd Font", "Noto Sans CJK JP", sans-serif;
+    font-size: 12px;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: @fg;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    background: @bar_bg;
+    border: 1px solid @bar_border;
+    border-radius: 14px;
+    padding: 2px 10px;
+    margin: 0 2px;
+}
+
+#custom-logo {
+    color: @accent;
+    font-size: 15px;
+    padding: 0 6px 0 2px;
+}
+
+#workspaces button {
+    padding: 0 6px;
+    background: transparent;
+    color: @fg_dim;
+    border-radius: 8px;
+    transition: all 180ms ease;
+}
+
+#workspaces button:hover {
+    background: @accent2_soft;
+    color: @accent2;
+}
+
+#workspaces button.active {
+    background: @accent_soft;
+    color: @accent;
+}
+
+#workspaces button.urgent {
+    color: @warn;
+}
+
+#window {
+    color: @fg_muted;
+    padding: 0 8px;
+}
+
+#clock {
+    color: @accent;
+    font-weight: 600;
+    padding: 0 10px;
+}
+
+#pulseaudio,
+#backlight,
+#bluetooth,
+#network,
+#cpu,
+#memory,
+#battery,
+#tray,
+#custom-power {
+    padding: 0 8px;
+    color: @fg;
+}
+
+#bluetooth:hover,
+#network:hover,
+#pulseaudio:hover,
+#backlight:hover {
+    color: @accent2;
+}
+
+#battery.warning {
+    color: @warn;
+}
+
+#battery.critical {
+    color: @error;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+}
+
+#tray menu {
+    background: @tooltip_bg;
+    border: 1px solid @accent_border;
+    border-radius: 10px;
+    padding: 4px;
+}
+
+#tray menu menuitem {
+    color: @fg;
+    padding: 4px 8px;
+}
+
+#tray menu menuitem:hover {
+    background: @accent_soft;
+    color: @accent;
+}
+
+#custom-power {
+    color: @accent;
+    padding-right: 4px;
+}
+
+#custom-power:hover {
+    color: @accent2;
+}
+
+tooltip {
+    background: @tooltip_bg;
+    border: 1px solid @accent_border;
+    border-radius: 10px;
+}
+
+tooltip label {
+    color: @fg;
+}

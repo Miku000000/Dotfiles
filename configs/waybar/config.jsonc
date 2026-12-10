@@ -1,0 +1,127 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 30,
+  "spacing": 6,
+  "margin-top": 6,
+  "margin-left": 10,
+  "margin-right": 10,
+
+  "modules-left": ["custom/logo", "hyprland/workspaces", "hyprland/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["pulseaudio", "backlight", "bluetooth", "network", "cpu", "memory", "battery", "tray", "custom/power"],
+
+  "custom/logo": {
+    "format": "✿",
+    "tooltip": false,
+    "on-click": "wofi --show drun"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "active": "●",
+      "default": "○",
+      "urgent": "✿",
+      "empty": "·"
+    },
+    "persistent-workspaces": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": []
+    }
+  },
+
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 44,
+    "separate-outputs": true
+  },
+
+  "clock": {
+    "locale": "es_MX.UTF-8",
+    "format": "{:L%a %d %b · %H:%M}",
+    "tooltip-format": "{:L%A %d de %B · %Y}\n\n{calendar}",
+    "on-click": "$HOME/.config/hypr/scripts/calendar.sh",
+    "calendar": {
+      "format": {
+        "today": "<span color='#ff9ec4'><b>{}</b></span>",
+        "days": "<span color='#f5e9f5'>{}</span>",
+        "weekdays": "<span color='#cba6f7'><b>{}</b></span>"
+      }
+    }
+  },
+
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟",
+    "format-icons": ["󰕿", "󰖀", "󰕾"],
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+  },
+
+  "backlight": {
+    "format": "{icon} {percent}%",
+    "format-icons": ["󰃛", "󰃞", "󰃠"],
+    "tooltip-format": "Brillo: {percent}%",
+    "on-click": "brightnessctl -n2 set 50%",
+    "on-scroll-up": "brightnessctl -n2 set 5%+",
+    "on-scroll-down": "brightnessctl -n2 set 5%-"
+  },
+
+  "bluetooth": {
+    "format": "󰂯",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂱",
+    "tooltip-format": "{controller_alias}",
+    "tooltip-format-connected": "{device_alias}",
+    "tooltip-format-disabled": "Bluetooth apagado",
+    "on-click": "$HOME/.config/hypr/scripts/menu.sh bluetooth"
+  },
+
+  "network": {
+    "format-wifi": "󰤨",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤭",
+    "tooltip-format": "{ifname} · {ipaddr}",
+    "on-click": "$HOME/.config/hypr/scripts/menu.sh wifi"
+  },
+
+  "cpu": {
+    "format": "󰻠 {usage}%",
+    "interval": 3
+  },
+
+  "memory": {
+    "format": "󰍛 {percentage}%",
+    "interval": 5
+  },
+
+  "battery": {
+    "bat": "BAT0",
+    "format": "{icon} {capacity}%",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "states": {
+      "warning": 25,
+      "critical": 10
+    },
+    "tooltip-format": "{timeTo}"
+  },
+
+  "tray": {
+    "icon-size": 16,
+    "spacing": 6,
+    "show-passive-items": true,
+    "reverse-direction": false,
+    "tooltip": true
+  },
+
+  "custom/power": {
+    "format": "󰐥",
+    "tooltip": false,
+    "on-click": "$HOME/.config/hypr/scripts/powermenu.sh"
+  }
+}

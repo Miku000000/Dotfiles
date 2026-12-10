@@ -1,0 +1,15 @@
+brightnessctl
+grim
+hypridle
+hyprlock
+hyprpaper
+kitty
+mako
+playerctl
+qt5-wayland
+qt6-wayland
+slurp
+waybar
+wl-clipboard
+wofi
+xdg-desktop-portal-hyprland
