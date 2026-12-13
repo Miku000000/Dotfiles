@@ -1,0 +1,14 @@
+#!/bin/sh
+# hypr-anime · deja el lector de huellas listo al volver de suspensión.
+#
+# hyprlock puede empezar a leer la huella justo cuando el equipo entra en
+# suspensión. fprintd se queda entonces con el dispositivo "busy" y la
+# pantalla de bloqueo ya no puede reintentar ("The device is still busy with
+# another operation"). Al despertar, reiniciar el demonio libera el lector
+# antes de que hyprlock reciba PrepareForSleep(false) y vuelva a intentarlo.
+case "${1:-}" in
+    post)
+        sleep 1
+        systemctl restart fprintd.service 2>/dev/null || true
+        ;;
+esac

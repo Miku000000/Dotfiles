@@ -1,0 +1,16 @@
+# hypr-anime · colores generados desde anime-tu-mentira-en-abril_3840x2160_xtrafondos.com.jpg
+# Se regenera al cambiar de fondo (SUPER + W).
+
+[color]
+background = '#170c0a'
+foreground = '#efeceb'
+
+gradient = 1
+gradient_color_1 = '#ea6b59'
+gradient_color_2 = '#e89968'
+gradient_color_3 = '#e6bf76'
+gradient_color_4 = '#e4dc84'
+gradient_color_5 = '#e4ce8b'
+gradient_color_6 = '#e39c8c'
+gradient_color_7 = '#e38cae'
+gradient_color_8 = '#e28ddf'

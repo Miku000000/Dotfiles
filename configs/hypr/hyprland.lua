@@ -185,7 +185,9 @@ hl.config({
         touchpad = {
             natural_scroll      = true,
             tap_to_click        = true,
-            disable_while_typing = true,
+            -- false: permite usar el touchpad mientras mantienes teclas
+            -- pulsadas (imprescindible para jugar con WASD + touchpad).
+            disable_while_typing = false,
         },
     },
 })

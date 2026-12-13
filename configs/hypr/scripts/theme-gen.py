@@ -400,6 +400,46 @@ def write_waybar(palette: dict[str, object], image: Path) -> None:
     write_file(CONFIG / "waybar" / "colors.css", "\n".join(lines))
 
 
+def mix_hsl(
+    start: tuple[int, int, int], end: tuple[int, int, int], amount: float
+) -> tuple[int, int, int]:
+    start_hue, start_saturation, start_lightness = rgb_to_hsl(*start)
+    end_hue, end_saturation, end_lightness = rgb_to_hsl(*end)
+    hue_delta = ((end_hue - start_hue + 180.0) % 360.0) - 180.0
+    return hsl_to_rgb(
+        start_hue + hue_delta * amount,
+        start_saturation + (end_saturation - start_saturation) * amount,
+        start_lightness + (end_lightness - start_lightness) * amount,
+    )
+
+
+def write_cava(palette: dict[str, object], image: Path) -> None:
+    stops = [palette["accent"], palette["accent2"], palette["accent3"]]
+    gradient: list[tuple[int, int, int]] = []
+    for index in range(8):
+        position = index / 7.0 * (len(stops) - 1)
+        segment = min(int(position), len(stops) - 2)
+        gradient.append(
+            mix_hsl(stops[segment], stops[segment + 1], position - segment)
+        )
+
+    lines = [
+        f"# hypr-anime · colores generados desde {image.name}",
+        "# Se regenera al cambiar de fondo (SUPER + W).",
+        "",
+        "[color]",
+        f"background = '{hex_color(palette['background'])}'",
+        f"foreground = '{hex_color(palette['foreground'])}'",
+        "",
+        "gradient = 1",
+    ]
+    for index, color in enumerate(gradient, start=1):
+        lines.append(f"gradient_color_{index} = '{hex_color(color)}'")
+    lines.append("")
+
+    write_file(CONFIG / "cava" / "themes" / "hypr-anime", "\n".join(lines))
+
+
 def write_wofi(palette: dict[str, object], image: Path) -> None:
     accent = palette["accent"]
     accent2 = palette["accent2"]
@@ -606,6 +646,7 @@ def main() -> None:
     write_kitty(palette, image)
     write_waybar(palette, image)
     write_wofi(palette, image)
+    write_cava(palette, image)
     write_mako(palette, image)
     write_hypr_theme(palette, image)
     write_p10k(palette, image)

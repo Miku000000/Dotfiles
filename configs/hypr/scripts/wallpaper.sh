@@ -212,6 +212,7 @@ if ((RELOAD)); then
     # Recargar las apps que ya están abiertas.
     pkill -SIGUSR1 -x kitty 2>/dev/null || true
     pkill -SIGUSR2 -x waybar 2>/dev/null || true
+    pkill -SIGUSR1 -x cava 2>/dev/null || true
     if command -v makoctl >/dev/null 2>&1; then
         makoctl reload >/dev/null 2>&1 || true
     fi

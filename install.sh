@@ -60,9 +60,11 @@ else
     : > "$STATE_DIR/created.txt"
     : > "$STATE_DIR/backups.tsv"
     : > "$STATE_DIR/packages-added.txt"
+    : > "$STATE_DIR/system-files.txt"
 fi
 
-touch "$STATE_DIR/created.txt" "$STATE_DIR/backups.tsv" "$STATE_DIR/packages-added.txt"
+touch "$STATE_DIR/created.txt" "$STATE_DIR/backups.tsv" \
+    "$STATE_DIR/packages-added.txt" "$STATE_DIR/system-files.txt"
 
 # ---------------------------------------------------------------------------
 # 1. Paquetes
@@ -77,6 +79,9 @@ PACKAGES=(
     hypridle
     mako
     kitty
+    cava
+    cmatrix
+    lavat
     zsh
     fastfetch
     grim
@@ -199,6 +204,21 @@ install_file() {
     echo "✿ Instalado: $dest"
 }
 
+install_system_file() {
+    local src="$1" dest="$2"
+
+    if [[ -e "$dest" ]] && cmp -s -- "$src" "$dest"; then
+        echo "✿ Ya instalado: $dest"
+        return 0
+    fi
+
+    echo "✿ Instalando en el sistema (requiere sudo): $dest"
+    sudo install -Dm755 -- "$src" "$dest"
+    if ! grep -Fxq -- "$dest" "$STATE_DIR/system-files.txt"; then
+        printf '%s\n' "$dest" >> "$STATE_DIR/system-files.txt"
+    fi
+}
+
 install_dir "$CONFIG_SRC/hypr"   "$HOME/.config/hypr"   "hypr" "en-sitio"
 
 # Conserva los fondos que el usuario haya añadido a ~/.config/hypr/wallpapers.
@@ -213,6 +233,19 @@ install_dir "$CONFIG_SRC/wofi"   "$HOME/.config/wofi"   "wofi"
 install_dir "$CONFIG_SRC/kitty"  "$HOME/.config/kitty"  "kitty"
 install_dir "$CONFIG_SRC/mako"   "$HOME/.config/mako"   "mako"
 install_dir "$CONFIG_SRC/fastfetch" "$HOME/.config/fastfetch" "fastfetch"
+
+# cava solo aporta el config y el tema generado; conserva shaders y temas
+# que ya tenga el usuario en ~/.config/cava.
+install_file "$CONFIG_SRC/cava/config" "$HOME/.config/cava/config" "cava"
+install_file "$CONFIG_SRC/cava/themes/hypr-anime" \
+    "$HOME/.config/cava/themes/hypr-anime" "cava-theme"
+
+# Al volver de suspensión, libera el lector para que hyprlock pueda reintentar
+# la huella (fprintd se queda "busy" si la lectura coincide con el suspend).
+if command -v fprintd-list >/dev/null 2>&1; then
+    install_system_file "$CONFIG_SRC/system/system-sleep/hypr-anime-fprint" \
+        "/usr/lib/systemd/system-sleep/hypr-anime-fprint"
+fi
 
 install_file "$CONFIG_SRC/zsh/.zshrc"  "$HOME/.zshrc"  "zshrc"
 install_file "$CONFIG_SRC/zsh/.zshenv" "$HOME/.zshenv" "zshenv"
@@ -269,6 +302,8 @@ install_command() {
 
 install_command hypr-anime-wallpaper "$HOME/.config/hypr/scripts/wallpaper.sh"
 install_command hypr-anime-menu "$HOME/.config/hypr/scripts/menu.sh"
+install_command cmatrix "$HOME/.config/hypr/scripts/cmatrix.sh"
+install_command lavat "$HOME/.config/hypr/scripts/lavat.sh"
 
 case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
@@ -372,6 +407,11 @@ cat <<EOF
     zsh                      # shell con prompt powerlevel10k
     fastfetch                # resumen del sistema con tu logo
     chsh -s /usr/bin/zsh     # solo si zsh no es tu shell por defecto
+
+  Visualizadores con la paleta del fondo:
+    cava                     # audio con degradado acento 1 -> 2 -> 3
+    cmatrix                  # lluvia de caracteres con el acento del tema
+    lavat                    # lámpara de lava con degradado acento -> acento2
 
   Huella digital (pantalla de bloqueo):
     fprintd-enroll           # registra tu huella (solo la primera vez)

@@ -38,7 +38,7 @@ No hay ninguna instalación de hypr-anime registrada en:
   $STATE_DIR
 
 Si quieres borrar las configuraciones a mano:
-  rm -rf ~/.config/{hypr,waybar,wofi,kitty,mako}
+  rm -rf ~/.config/{hypr,waybar,wofi,kitty,mako,cava}
 EOF
     exit 1
 fi
@@ -88,6 +88,17 @@ fi
 # Colores generados para Powerlevel10k.
 rm -f -- "$HOME/.config/zsh/p10k-colors.zsh"
 rmdir -- "$HOME/.config/zsh" 2>/dev/null || true
+
+# Archivos instalados fuera de $HOME (hook de suspensión de la huella).
+if [[ -s "$STATE_DIR/system-files.txt" ]]; then
+    mapfile -t system_files < <(grep -v '^[[:space:]]*$' "$STATE_DIR/system-files.txt")
+    if ((${#system_files[@]})); then
+        echo "✿ Eliminando archivos del sistema (requiere sudo):"
+        printf '  %s\n' "${system_files[@]}"
+        sudo rm -f -- "${system_files[@]}" \
+            || echo "⚠ No se pudieron eliminar todos los archivos del sistema." >&2
+    fi
+fi
 
 # Paquetes instalados por hypr-anime.
 if ((KEEP_PACKAGES == 0)) && [[ -s "$STATE_DIR/packages-added.txt" ]]; then

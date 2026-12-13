@@ -35,8 +35,9 @@ cd ~/Documentos/hypr-anime
 
 El script:
 
-1. Instala los paquetes que falten (`waybar`, `wofi`, `hyprpaper`, `kitty`, `zsh`,
-   `fastfetch`, `mako`, `hyprlock`, `hypridle`, utilidades de captura, etc.).
+1. Instala los paquetes que falten (`waybar`, `wofi`, `hyprpaper`, `kitty`, `cava`,
+   `cmatrix`, `lavat`, `zsh`, `fastfetch`, `mako`, `hyprlock`, `hypridle`,
+   utilidades de captura, etc.).
 2. Copia las configuraciones a `~/.config/`.
 3. Hace copia de seguridad de cualquier configuración previa.
 4. Verifica que Hyprland entienda el `hyprland.lua`.
@@ -190,6 +191,13 @@ Mientras la pantalla está bloqueada verás el mensaje
 de siempre. Si tu equipo no tiene lector de huellas, cambia `enabled = true` por
 `enabled = false` en ese bloque y el bloqueo seguirá funcionando con contraseña.
 
+Si la huella deja de responder tras suspender el equipo, el instalador coloca
+`/usr/lib/systemd/system-sleep/hypr-anime-fprint`: al despertar reinicia
+`fprintd`, que a veces se queda con el lector ocupado porque hyprlock empezó a
+leer justo cuando el equipo entraba en suspensión. También conviene dejar
+`retry_delay` en `1000` (el valor por defecto del rice) para dar tiempo al
+sensor entre intentos.
+
 El **brillo** aparece en waybar como un porcentaje con icono:
 
 - Clic en el icono: brillo al 50 %.
@@ -243,8 +251,8 @@ fastfetch, reemplaza `~/.config/fastfetch/logo.jpg` o edita la ruta `source` en
 ## 🎨 Cambiar el fondo y los colores
 
 El rice extrae la paleta del fondo con **ImageMagick** y la aplica a kitty,
-waybar, wofi, mako, los bordes de Hyprland y la pantalla de bloqueo. Todo se
-actualiza en caliente, sin cerrar sesión.
+waybar, wofi, mako, cava, los bordes de Hyprland y la pantalla de bloqueo. Todo
+se actualiza en caliente, sin cerrar sesión.
 
 ```bash
 hypr-anime-wallpaper            # siguiente fondo
@@ -265,9 +273,33 @@ Los archivos generados son:
 - `~/.config/waybar/colors.css`
 - `~/.config/wofi/colors.css`
 - `~/.config/mako/theme.conf`
+- `~/.config/cava/themes/hypr-anime` (visualizador de audio)
 - `~/.config/hypr/theme.env` (bordes de Hyprland)
 - `~/.config/zsh/p10k-colors.zsh` (colores de Powerlevel10k)
 - Colores de `~/.config/hypr/hyprlock.conf` (líneas `# theme:...`)
+
+Para ver el visualizador de audio con la paleta actual:
+
+```bash
+cava
+```
+
+`cava` usa sensibilidad fija (`autosens = 0`). Si se activa `autosens`, en
+silencio va subiendo la ganancia hasta amplificar el ruido residual del monitor
+y las barras se mueven solas aunque no haya sonido. Puedes ajustar la
+sensibilidad con las flechas arriba/abajo mientras cava está abierto.
+
+Los visualizadores de terminal también toman los colores del tema:
+
+```bash
+cmatrix   # lluvia de caracteres con el acento del tema
+lavat     # lámpara de lava con el degradado acento -> acento2
+```
+
+Ambos leen `~/.config/hypr/theme.env` al arrancar, así que no hace falta
+regenerar nada tras cambiar de fondo. `cmatrix` solo admite ocho colores con
+nombre, por eso usa el más cercano al acento; `lavat` usa truecolor con el
+degradado completo. Si pasas `-c` o `-k` a `lavat`, se respetan tus colores.
 
 ## Estructura
 
@@ -289,7 +321,9 @@ hypr-anime/
 │   ├── zsh/                  # .zshrc, .zshenv y prompt p10k
 │   ├── fastfetch/            # resumen del sistema y logo
 │   ├── dbus/                 # activación del llavero (Secret Service)
-│   └── mako/                 # notificaciones
+│   ├── mako/                 # notificaciones
+│   ├── cava/                 # visualizador de audio y su tema generado
+│   └── system/system-sleep/  # reinicia fprintd al volver de suspensión
 └── .state/                   # generado por install.sh (no editar)
 ```
 
@@ -297,7 +331,7 @@ hypr-anime/
 
 - **Colores:** los genera automáticamente `hypr-anime-wallpaper` a partir del
   fondo. Los valores por defecto (sin fondo) están en
-  `configs/hypr/hyprland.lua` y en los estilos de waybar/wofi/kitty/mako.
+  `configs/hypr/hyprland.lua` y en los estilos de waybar/wofi/kitty/mako/cava.
 - **Fondos:** añade imágenes a `~/.config/hypr/wallpapers/` y pulsa
   `SUPER + W`, o usa `hypr-anime-wallpaper /ruta/foto.jpg`. También puedes
   guardarlas en `configs/hypr/wallpapers/` antes de instalar.
