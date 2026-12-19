@@ -7,6 +7,7 @@
 #   hypr-anime-menu bluetooth    # menú de Bluetooth
 #   hypr-anime-menu apps         # lanzador de aplicaciones (wofi drun)
 #   hypr-anime-menu status       # estado actual (sin abrir ventanas)
+#   hypr-anime-menu wallpaper    # pausar/reanudar el fondo animado
 set -euo pipefail
 
 NOTIFY_APP="hypr-anime"
@@ -455,17 +456,30 @@ Actívalo con: sudo systemctl enable --now bluetooth"
 # ---------------------------------------------------------------------------
 
 menu_main() {
-    local choice
+    local choice wall_script="$HOME/.config/hypr/scripts/wallpaper.sh"
+    local toggle_item=""
+    if "$wall_script" is-animated >/dev/null 2>&1; then
+        if "$wall_script" paused >/dev/null 2>&1; then
+            toggle_item="󰐊  Reanudar fondo animado"
+        else
+            toggle_item="󰏤  Pausar fondo animado"
+        fi
+    fi
+
     local options=(
         "󰀻  Aplicaciones"
         "󰤨  WiFi · $(wifi_summary)"
         "󰂯  Bluetooth · $(bluetooth_summary)"
         "󰋜  Fondos"
-        "󰐥  Energía"
+        "󰕧  Fondos animados"
     )
+    if [[ -n "$toggle_item" ]]; then
+        options+=("$toggle_item")
+    fi
+    options+=("󰐥  Energía")
 
     if ! choice="$(printf '%s\n' "${options[@]}" \
-            | wofi_menu "hypr-anime" 330)"; then
+            | wofi_menu "hypr-anime" 420)"; then
         return 0
     fi
 
@@ -475,7 +489,9 @@ menu_main() {
         "󰀻"*) wofi --show drun >/dev/null 2>&1 || true ;;
         "󰤨"*) menu_wifi ;;
         "󰂯"*) menu_bluetooth ;;
-        "󰋜"*) "$HOME/.config/hypr/scripts/wallpaper.sh" pick ;;
+        "󰋜"*) "$wall_script" pick ;;
+        "󰕧"*) "$wall_script" animated ;;
+        "󰏤"*|"󰐊"*) "$wall_script" toggle ;;
         "󰐥"*) "$HOME/.config/hypr/scripts/powermenu.sh" ;;
     esac
 }
@@ -489,6 +505,7 @@ Uso:
   hypr-anime-menu wifi         menú de redes WiFi
   hypr-anime-menu bluetooth    menú de dispositivos Bluetooth
   hypr-anime-menu apps         lanzador de aplicaciones
+  hypr-anime-menu wallpaper    pausar/reanudar el fondo animado
   hypr-anime-menu status       muestra el estado actual
 
 Requiere NetworkManager (nmcli) y BlueZ (bluetoothctl).
@@ -501,6 +518,7 @@ main() {
         wifi|red)        menu_wifi ;;
         bluetooth|bt)    menu_bluetooth ;;
         apps|drun)       wofi --show drun ;;
+        wallpaper|fondo) "$HOME/.config/hypr/scripts/wallpaper.sh" toggle ;;
         status)
             printf 'WiFi:      %s\n' "$(wifi_summary)"
             printf 'Bluetooth: %s\n' "$(bluetooth_summary)"

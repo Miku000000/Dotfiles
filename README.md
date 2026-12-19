@@ -17,8 +17,13 @@ texto    #f5e9f5      cian     #89dceb
 - Arch Linux / CachyOS (usa `pacman`).
 - Hyprland **0.57 o superior** (esta versión usa configuración en Lua).
 - ImageMagick para extraer los colores del fondo (lo instala el script).
+- `mpvpaper` + `mpv` y `ffmpeg` para los fondos animados (GIF y vídeo; los
+  instala el script y los optimiza automáticamente para tu pantalla).
 - NetworkManager y BlueZ para los menús de WiFi y Bluetooth (también los instala).
 - `brightnessctl` para el brillo en waybar y en las teclas del teclado (lo instala el script).
+- Tema `Breeze-Dark` (GTK/Qt), `plasma-integration`, `xsettingsd` y
+  `playerctl` para el modo oscuro global y los controles multimedia (los
+  instala el script).
 - `zsh` con Powerlevel10k y `fastfetch` para la terminal (los instala el script).
 - `kwallet` (opcional) para el llavero del sistema que usa ZapFast; el
   instalador activa `ksecretd` si está presente.
@@ -35,9 +40,9 @@ cd ~/Documentos/hypr-anime
 
 El script:
 
-1. Instala los paquetes que falten (`waybar`, `wofi`, `hyprpaper`, `kitty`, `cava`,
-   `cmatrix`, `lavat`, `zsh`, `fastfetch`, `mako`, `hyprlock`, `hypridle`,
-   utilidades de captura, etc.).
+1. Instala los paquetes que falten (`waybar`, `wofi`, `hyprpaper`, `mpvpaper`,
+   `kitty`, `cava`, `cmatrix`, `lavat`, `zsh`, `fastfetch`, `mako`, `hyprlock`,
+   `hypridle`, utilidades de captura, etc.).
 2. Copia las configuraciones a `~/.config/`.
 3. Hace copia de seguridad de cualquier configuración previa.
 4. Verifica que Hyprland entienda el `hyprland.lua`.
@@ -64,8 +69,9 @@ Después cierra sesión y elige **Hyprland** en tu gestor de sesiones.
 | `SUPER + V` | flotante |
 | `SUPER + Escape` | menú de energía |
 | `SUPER + W` | siguiente fondo (colores automáticos) |
-| `SUPER + Shift + W` | elegir fondo con wofi |
+| `SUPER + Shift + W` | elegir fondo con wofi (imágenes, GIF y vídeos) |
 | `SUPER + Alt + W` | fondo al azar |
+| `SUPER + Shift + P` | pausar/reanudar el fondo animado |
 | `SUPER + Shift + L` | bloquear |
 | `SUPER + 1..0` | cambiar de workspace |
 | `SUPER + Shift + 1..0` | mover ventana a workspace |
@@ -87,6 +93,7 @@ Un toque de `SUPER` —sin combinarlo con otra tecla— abre el menú del rice:
 - **Bluetooth:** dispositivos conocidos, conectar/desconectar, buscar, olvidar,
   activar o apagar.
 - **Fondos:** elige un fondo y regenera la paleta.
+- **Fondos animados:** elige un GIF o vídeo de la colección.
 - **Energía:** bloquear, suspender, reiniciar o apagar.
 
 También puedes abrir cada menú desde una terminal:
@@ -120,6 +127,48 @@ los números de semana; si no, se usa `zenity` (ya incluido para el WiFi).
 
 Al pasar el ratón por el reloj, el tooltip también muestra el calendario del mes
 con el día actual resaltado.
+
+## 🎵 Controles de reproducción en Waybar
+
+Waybar muestra los controles **anterior · play/pausa · siguiente** cuando hay
+un reproductor MPRIS activo (VLC, Haruna, un navegador, mpv con MPRIS...).
+Los botones solo aparecen mientras hay reproducción o un reproductor abierto:
+
+- Clic en `󰒮`: pista anterior.
+- Clic en `󰐊` / `󰏤`: reproducir o pausar.
+- Clic en `󰒭`: pista siguiente.
+
+Al pasar el ratón por encima se muestra el estado y la canción actual. Las
+teclas multimedia del teclado (`XF86AudioPlay`, `XF86AudioNext`, etc.) siguen
+funcionando igual. `playerctld` se inicia con Hyprland para seguir siempre al
+reproductor activo. El script que alimenta los botones está en
+`~/.config/waybar/media.sh`.
+
+## 🌙 Modo oscuro global
+
+El instalador configura el modo oscuro para todas las aplicaciones, no solo
+para las del rice:
+
+- **GTK 3 / GTK 4 y libadwaita:** tema `Breeze-Dark` y
+  `gtk-application-prefer-dark-theme=true` en
+  `~/.config/gtk-3.0/settings.ini` y `~/.config/gtk-4.0/settings.ini`, además
+  de `color-scheme=prefer-dark` y `gtk-theme=Breeze-Dark` en `gsettings`.
+- **Qt / KDE (Dolphin, Haruna, VLC...):** variables
+  `QT_QPA_PLATFORMTHEME=kde` y `QT_STYLE_OVERRIDE=Breeze` en Hyprland, y
+  `~/.config/kdeglobals` con colores oscuros (`MkosBigSurDark`).
+- **Electron / Chromium (VS Code, Brave, Discord...):** heredan
+  `GTK_THEME=Breeze-Dark`; además se instalan
+  `~/.config/code-flags.conf` y `~/.config/brave-flags.conf` con
+  `--force-dark-mode`.
+- **Firefox / Zen y apps GTK varias:** usan el tema oscuro de GTK por defecto.
+- **XWayland:** `xsettingsd` se inicia con la sesión usando
+  `~/.config/xsettingsd/xsettingsd.conf`.
+- **Flatpak:** el instalador aplica `GTK_THEME=Adwaita:dark` a las apps
+  Flatpak instaladas.
+
+Las variables de Hyprland se aplican al iniciar sesión: cierra sesión una vez
+(o vuelve a abrir las apps que ya estuvieran abiertas) para que todas tomen el
+modo oscuro.
 
 ## 🗂️ Apps en segundo plano
 
@@ -259,13 +308,62 @@ hypr-anime-wallpaper            # siguiente fondo
 hypr-anime-wallpaper prev       # fondo anterior
 hypr-anime-wallpaper random     # uno al azar
 hypr-anime-wallpaper pick       # elegir con wofi
+hypr-anime-wallpaper animated   # elegir un fondo animado con wofi
 hypr-anime-wallpaper list       # ver los fondos disponibles
 hypr-anime-wallpaper ~/foto.jpg # usar una imagen concreta
+hypr-anime-wallpaper toggle     # pausar/reanudar el fondo animado
+hypr-anime-wallpaper pause      # pausar el fondo animado
+hypr-anime-wallpaper resume     # reanudar el fondo animado
+hypr-anime-wallpaper status     # ver el fondo y si está pausado
 ```
 
 También puedes copiar tus imágenes a `~/.config/hypr/wallpapers/` y usar
 `SUPER + W` para recorrerlas. El fondo elegido se guarda en
 `~/.config/hypr/wallpapers/current` y se mantiene entre reinicios.
+
+### Fondos animados
+
+Los **GIF** y vídeos (**MP4, WebM, MKV, MOV, M4V, AVI, OGV y FLV**) se pueden
+mezclar con las imágenes fijas en `~/.config/hypr/wallpapers/`:
+
+- `SUPER + Shift + W` y `hypr-anime-wallpaper pick` los muestran junto al resto.
+- El menú rápido (`SUPER`) tiene una opción **Fondos animados** que ejecuta
+  `hypr-anime-wallpaper animated`.
+- `hypr-anime-wallpaper /ruta/video.mp4` también funciona directamente.
+
+Los fondos animados se reproducen en bucle con **mpvpaper** (se detiene
+`hyprpaper` mientras están activos) y se pausan automáticamente cuando una
+ventana está a pantalla completa. Al elegir de nuevo una imagen fija, se detiene
+`mpvpaper` y vuelve `hyprpaper`. Al iniciar sesión, `wallpaper.sh start`
+arranca automáticamente el motor que corresponda al fondo guardado.
+
+Para evitar sobrecalentamientos, la primera vez que eliges un fondo animado se
+crea en caché una copia ligera (resolución de tu pantalla y 30 fps como máximo)
+en `${XDG_CACHE_HOME:-~/.cache}/hypr-anime/optimized/`; los siguientes usos son
+instantáneos. Si el archivo original cambia o cambias de resolución, se regenera
+solo. Se puede ajustar con:
+
+```bash
+HYPR_ANIME_WALLPAPER_FPS=24 hypr-anime-wallpaper animated  # bajar a 24 fps
+HYPR_ANIME_WALLPAPER_OPTIMIZE=0 hypr-anime-wallpaper start  # usar el original
+```
+
+También puedes pausar o reanudar el fondo animado cuando quieras:
+
+- `SUPER + Shift + P` (atajo global).
+- Clic en el icono `󰏤` / `󰐊` que aparece en waybar solo con fondos animados.
+- Menú rápido (`SUPER`) → **Pausar/Reanudar fondo animado**.
+- Terminal: `hypr-anime-wallpaper toggle` (o `pause` / `resume`).
+
+La pausa manual congela el fotograma actual sin consumo de CPU y se mantiene
+aunque entres o salgas de pantalla completa; se conserva hasta que la
+reanudes. `hypr-anime-wallpaper status` indica si está reproduciendo o pausado.
+
+La paleta y la pantalla de bloqueo se generan a partir de un fotograma del
+fondo animado guardado en
+`${XDG_CACHE_HOME:-~/.cache}/hypr-anime/wallpaper-preview.jpg`; `hyprlock`
+siempre usa ese fotograma fijo mediante el enlace
+`~/.config/hypr/wallpapers/.lock-current`.
 
 Los archivos generados son:
 
@@ -310,12 +408,12 @@ hypr-anime/
 ├── configs/
 │   ├── hypr/
 │   │   ├── hyprland.lua      # config principal (Lua)
-│   │   ├── hyprpaper.conf    # fondo de pantalla
+│   │   ├── hyprpaper.conf    # fondo fijo (los animados usan mpvpaper)
 │   │   ├── hyprlock.conf     # pantalla de bloqueo
 │   │   ├── hypridle.conf     # apagado automático
-│   │   ├── scripts/          # fondos, paleta, menú, calendario y capturas
-│   │   └── wallpapers/       # fondos (current = el activo)
-│   ├── waybar/               # barra superior
+│   │   ├── scripts/          # fondos fijos/animados, paleta, menú y capturas
+│   │   └── wallpapers/       # fondos (current = activo; .lock-current = bloqueo)
+│   ├── waybar/               # barra superior y controles multimedia (media.sh)
 │   ├── wofi/                 # lanzador
 │   ├── kitty/                # terminal
 │   ├── zsh/                  # .zshrc, .zshenv y prompt p10k
@@ -323,6 +421,11 @@ hypr-anime/
 │   ├── dbus/                 # activación del llavero (Secret Service)
 │   ├── mako/                 # notificaciones
 │   ├── cava/                 # visualizador de audio y su tema generado
+│   ├── gtk-3.0/              # ajustes GTK 3 en modo oscuro
+│   ├── gtk-4.0/              # ajustes GTK 4 en modo oscuro
+│   ├── kde/                  # kdeglobals oscuro para Qt/KDE
+│   ├── xsettingsd/           # tema oscuro para apps XWayland
+│   ├── dark/                 # flags de modo oscuro para Electron/Chromium
 │   └── system/system-sleep/  # reinicia fprintd al volver de suspensión
 └── .state/                   # generado por install.sh (no editar)
 ```
@@ -332,9 +435,10 @@ hypr-anime/
 - **Colores:** los genera automáticamente `hypr-anime-wallpaper` a partir del
   fondo. Los valores por defecto (sin fondo) están en
   `configs/hypr/hyprland.lua` y en los estilos de waybar/wofi/kitty/mako/cava.
-- **Fondos:** añade imágenes a `~/.config/hypr/wallpapers/` y pulsa
+- **Fondos:** añade imágenes, GIF o vídeos a `~/.config/hypr/wallpapers/` y pulsa
   `SUPER + W`, o usa `hypr-anime-wallpaper /ruta/foto.jpg`. También puedes
-  guardarlas en `configs/hypr/wallpapers/` antes de instalar.
+  guardarlos en `configs/hypr/wallpapers/` antes de instalar. Para elegir solo
+  animados usa `SUPER` → **Fondos animados** o `hypr-anime-wallpaper animated`.
 - **Teclado:** el layout está en `latam`; cámbialo en `hyprland.lua`
   (`input.kb_layout`).
 - Después de editar los archivos instalados, recarga con `SUPER + Shift + R` o

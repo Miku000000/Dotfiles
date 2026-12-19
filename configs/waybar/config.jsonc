@@ -9,7 +9,34 @@
 
   "modules-left": ["custom/logo", "hyprland/workspaces", "hyprland/window"],
   "modules-center": ["clock"],
-  "modules-right": ["pulseaudio", "backlight", "bluetooth", "network", "cpu", "memory", "battery", "tray", "custom/power"],
+  "modules-right": ["custom/media-prev", "custom/media-play", "custom/media-next", "pulseaudio", "backlight", "bluetooth", "network", "cpu", "memory", "battery", "tray", "custom/wallpaper-pause", "custom/power"],
+
+  "custom/media-prev": {
+    "format": "{text}",
+    "exec": "$HOME/.config/waybar/media.sh prev",
+    "interval": 2,
+    "hide-empty-text": true,
+    "tooltip": true,
+    "on-click": "playerctl previous"
+  },
+
+  "custom/media-play": {
+    "format": "{text}",
+    "exec": "$HOME/.config/waybar/media.sh play",
+    "interval": 1,
+    "hide-empty-text": true,
+    "tooltip": true,
+    "on-click": "playerctl play-pause"
+  },
+
+  "custom/media-next": {
+    "format": "{text}",
+    "exec": "$HOME/.config/waybar/media.sh next",
+    "interval": 2,
+    "hide-empty-text": true,
+    "tooltip": true,
+    "on-click": "playerctl next"
+  },
 
   "custom/logo": {
     "format": "✿",
@@ -117,6 +144,15 @@
     "show-passive-items": true,
     "reverse-direction": false,
     "tooltip": true
+  },
+
+  "custom/wallpaper-pause": {
+    "format": "{text}",
+    "exec": "$HOME/.config/hypr/scripts/wallpaper.sh bar",
+    "interval": 1,
+    "hide-empty-text": true,
+    "tooltip": true,
+    "on-click": "$HOME/.config/hypr/scripts/wallpaper.sh toggle"
   },
 
   "custom/power": {

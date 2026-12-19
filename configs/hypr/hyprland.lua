@@ -7,8 +7,10 @@
 --    SUPER + Return   terminal (kitty)
 --    SUPER + Space    lanzador (wofi)
 --    SUPER + Escape   menú de energía
---    SUPER + W        siguiente fondo + paleta
---    SUPER + Shift+W  elegir fondo (wofi)
+--    SUPER + W        siguiente fondo + paleta (imágenes y animados)
+--    SUPER + Shift+W  elegir fondo (wofi, incluye GIF y vídeos)
+--    SUPER + Alt+W    fondo al azar
+--    SUPER + Shift+P  pausar/reanudar el fondo animado
 --    SUPER + Q        cerrar ventana
 --    SUPER + 1..0     cambiar de workspace
 --    Impr Pant        captura de región
@@ -63,10 +65,15 @@ hl.monitor({
 -------------------
 
 hl.on("hyprland.start", function()
+    -- Sigue al reproductor MPRIS activo (para waybar y las teclas multimedia).
+    hl.exec_cmd("playerctld daemon")
     hl.exec_cmd("waybar")
-    hl.exec_cmd("hyprpaper")
+    -- Arranca hyprpaper o mpvpaper según el fondo guardado (fijo o animado).
+    hl.exec_cmd(scripts .. "/wallpaper.sh start")
     hl.exec_cmd("mako")
     hl.exec_cmd("hypridle")
+    -- Aplica el tema oscuro también a apps GTK que usan XWayland.
+    hl.exec_cmd("xsettingsd -c " .. home .. "/.config/xsettingsd/xsettingsd.conf")
 
     -- Agente de autenticación (KDE o GNOME, el que exista).
     for _, agent in ipairs({
@@ -92,6 +99,11 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("GDK_BACKEND", "wayland,x11")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+
+-- Modo oscuro global (GTK, Qt/KDE y apps Electron/Chromium).
+hl.env("GTK_THEME", "Breeze-Dark")
+hl.env("QT_QPA_PLATFORMTHEME", "kde")
+hl.env("QT_STYLE_OVERRIDE", "Breeze")
 
 -------------------
 ---- APARIENCIA ----
@@ -259,6 +271,7 @@ hl.bind(mainMod .. " + SHIFT + R", hl.dsp.reload_config())
 hl.bind(mainMod .. " + W",         hl.dsp.exec_cmd(scripts .. "/wallpaper.sh next"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(scripts .. "/wallpaper.sh pick"))
 hl.bind(mainMod .. " + ALT + W",   hl.dsp.exec_cmd(scripts .. "/wallpaper.sh random"))
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd(scripts .. "/wallpaper.sh toggle"))
 
 -- Teclas multimedia.
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })

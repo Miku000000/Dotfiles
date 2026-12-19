@@ -75,6 +75,8 @@ PACKAGES=(
     waybar
     wofi
     hyprpaper
+    mpvpaper
+    ffmpeg
     hyprlock
     hypridle
     mako
@@ -100,6 +102,11 @@ PACKAGES=(
     noto-fonts-cjk
     qt6-wayland
     qt5-wayland
+    breeze
+    breeze-gtk
+    breeze-icons
+    plasma-integration
+    xsettingsd
 )
 
 if ((SKIP_PACKAGES == 0)); then
@@ -233,6 +240,38 @@ install_dir "$CONFIG_SRC/wofi"   "$HOME/.config/wofi"   "wofi"
 install_dir "$CONFIG_SRC/kitty"  "$HOME/.config/kitty"  "kitty"
 install_dir "$CONFIG_SRC/mako"   "$HOME/.config/mako"   "mako"
 install_dir "$CONFIG_SRC/fastfetch" "$HOME/.config/fastfetch" "fastfetch"
+
+# Modo oscuro global: GTK, Qt/KDE, XWayland y Electron/Chromium.
+install_file "$CONFIG_SRC/gtk-3.0/settings.ini" \
+    "$HOME/.config/gtk-3.0/settings.ini" "gtk-3.0"
+install_file "$CONFIG_SRC/gtk-4.0/settings.ini" \
+    "$HOME/.config/gtk-4.0/settings.ini" "gtk-4.0"
+install_file "$CONFIG_SRC/kde/kdeglobals" \
+    "$HOME/.config/kdeglobals" "kdeglobals"
+install_file "$CONFIG_SRC/xsettingsd/xsettingsd.conf" \
+    "$HOME/.config/xsettingsd/xsettingsd.conf" "xsettingsd"
+install_file "$CONFIG_SRC/dark/code-flags.conf" \
+    "$HOME/.config/code-flags.conf" "code-flags"
+install_file "$CONFIG_SRC/dark/brave-flags.conf" \
+    "$HOME/.config/brave-flags.conf" "brave-flags"
+
+if command -v gsettings >/dev/null 2>&1; then
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' >/dev/null 2>&1 || true
+    gsettings set org.gnome.desktop.interface gtk-theme 'Breeze-Dark' >/dev/null 2>&1 || true
+fi
+
+# Las apps Flatpak usan el tema oscuro de su propio runtime.
+if command -v flatpak >/dev/null 2>&1; then
+    touch "$STATE_DIR/flatpak-overrides.txt"
+    while IFS=$'\t' read -r app _; do
+        [[ -n "${app:-}" ]] || continue
+        if ! flatpak override --user --show "$app" 2>/dev/null | grep -q '^GTK_THEME='; then
+            if flatpak override --user --env=GTK_THEME=Adwaita:dark "$app" >/dev/null 2>&1; then
+                printf '%s\n' "$app" >> "$STATE_DIR/flatpak-overrides.txt"
+            fi
+        fi
+    done < <(flatpak list --app --columns=application,name 2>/dev/null || true)
+fi
 
 # cava solo aporta el config y el tema generado; conserva shaders y temas
 # que ya tenga el usuario en ~/.config/cava.
@@ -386,8 +425,9 @@ cat <<EOF
     SUPER + Return    terminal (kitty)
     SUPER + Space     lanzador (wofi)
     SUPER + W         siguiente fondo + paleta automática
-    SUPER + Shift + W elegir fondo con wofi
+    SUPER + Shift + W elegir fondo con wofi (imágenes, GIF y vídeos)
     SUPER + Alt + W   fondo al azar
+    SUPER + Shift + P pausar/reanudar el fondo animado
     SUPER + Escape    menú de energía
     SUPER + Q         cerrar ventana
     SUPER + 1..0      cambiar de workspace
@@ -396,12 +436,24 @@ cat <<EOF
 
   Comando de fondos:
     hypr-anime-wallpaper [next|prev|random|pick|list|/ruta/foto]
+    hypr-anime-wallpaper animated   # elegir GIF o vídeo animado con wofi
+    hypr-anime-wallpaper start      # inicia hyprpaper o mpvpaper al entrar
+    hypr-anime-wallpaper toggle     # pausar/reanudar fondo animado
+    hypr-anime-wallpaper status     # ver el fondo y si está pausado
 
   Menú de apps, WiFi y Bluetooth:
     hypr-anime-menu
     hypr-anime-menu wifi
     hypr-anime-menu bluetooth
     hypr-anime-menu status
+
+  Modo oscuro global:
+    Activado para GTK, Qt/KDE, Electron/Chromium y Flatpak.
+    Cierra sesión (o reinicia las apps abiertas) para aplicar las variables.
+
+  Controles de reproducción en waybar:
+    Aparecen cuando hay un reproductor MPRIS activo (VLC, Haruna,
+    navegador, etc.); clic en anterior, play/pausa y siguiente.
 
   Terminal y sistema:
     zsh                      # shell con prompt powerlevel10k

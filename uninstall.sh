@@ -58,10 +58,15 @@ EOF
 fi
 
 # Detener los procesos del rice si están corriendo.
-pkill -x waybar     2>/dev/null || true
-pkill -x hyprpaper  2>/dev/null || true
+pkill -x waybar          2>/dev/null || true
+pkill -x hyprpaper       2>/dev/null || true
+pkill -CONT -x mpvpaper 2>/dev/null || true
+pkill -x mpvpaper        2>/dev/null || true
+pkill -x mpvpaper-holder 2>/dev/null || true
 pkill -x mako       2>/dev/null || true
 pkill -x hypridle   2>/dev/null || true
+pkill -x xsettingsd 2>/dev/null || true
+pkill -x playerctld 2>/dev/null || true
 
 # Restaurar copias de seguridad.
 if [[ -s "$STATE_DIR/backups.tsv" ]]; then
@@ -85,9 +90,22 @@ if [[ -s "$STATE_DIR/created.txt" ]]; then
     done < "$STATE_DIR/created.txt"
 fi
 
+# Revertir el modo oscuro aplicado a apps Flatpak.
+if command -v flatpak >/dev/null 2>&1 && [[ -s "$STATE_DIR/flatpak-overrides.txt" ]]; then
+    while IFS= read -r app; do
+        [[ -n "${app:-}" ]] || continue
+        flatpak override --user --unset-env=GTK_THEME "$app" >/dev/null 2>&1 || true
+    done < "$STATE_DIR/flatpak-overrides.txt"
+fi
+
 # Colores generados para Powerlevel10k.
 rm -f -- "$HOME/.config/zsh/p10k-colors.zsh"
 rmdir -- "$HOME/.config/zsh" 2>/dev/null || true
+
+# Fotograma y copias ligeras temporales de fondos animados.
+rm -rf -- "${XDG_CACHE_HOME:-$HOME/.cache}/hypr-anime/optimized"
+rm -f -- "${XDG_CACHE_HOME:-$HOME/.cache}/hypr-anime/wallpaper-preview.jpg"
+rmdir -- "${XDG_CACHE_HOME:-$HOME/.cache}/hypr-anime" 2>/dev/null || true
 
 # Archivos instalados fuera de $HOME (hook de suspensión de la huella).
 if [[ -s "$STATE_DIR/system-files.txt" ]]; then
